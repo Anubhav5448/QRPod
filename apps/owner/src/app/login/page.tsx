@@ -132,6 +132,12 @@ export default function OwnerLoginPage() {
               )}
             </div>
 
+            <div className="text-right">
+              <a href="/forgot-password" className="text-sm text-neutral-500 hover:text-neutral-900">
+                Forgot password?
+              </a>
+            </div>
+
             {serverError && (
               <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 border border-red-100">
                 <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />

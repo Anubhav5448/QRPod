@@ -12,6 +12,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useCart } from '@/lib/cart-store';
+import { useRates } from '@/lib/use-rates';
 
 export default function CartPage() {
   return (
@@ -35,10 +36,12 @@ function CartContent() {
   const { items, itemCount, subtotal, updateQuantity, removeItem, isHydrated } = useCart();
 
   // Tax calculation (hardcoded for now — will use restaurant config later)
-  const TAX_RATE = 0.05;
-  const taxAmount = subtotal * TAX_RATE;
-  const total = subtotal + taxAmount;
-
+  const rates = useRates(qrToken);
+  const taxRate = rates?.taxRate ?? 0;
+  const serviceRate = rates?.serviceChargeRate ?? 0;
+  const taxAmount = (subtotal * taxRate) / 100;
+  const serviceAmount = (subtotal * serviceRate) / 100;
+  const total = subtotal + taxAmount + serviceAmount;
   // Wait for localStorage hydration before deciding if cart is empty
   if (!isHydrated) {
     return (
@@ -193,12 +196,24 @@ function CartContent() {
               ₹{subtotal.toFixed(2)}
             </span>
           </div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-neutral-500">Tax (5%)</span>
-            <span className="text-neutral-900 font-medium">
-              ₹{taxAmount.toFixed(2)}
-            </span>
-          </div>
+          {taxRate > 0 && (
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-neutral-500">Tax ({taxRate}%)</span>
+              <span className="text-neutral-900 font-medium">
+                ₹{taxAmount.toFixed(2)}
+              </span>
+            </div>
+          )}
+          {serviceRate > 0 && (
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-neutral-500">
+                Service charge ({serviceRate}%)
+              </span>
+              <span className="text-neutral-900 font-medium">
+                ₹{serviceAmount.toFixed(2)}
+              </span>
+            </div>
+          )}
           <div className="border-t border-neutral-100 pt-2 mt-2 flex items-center justify-between">
             <span className="font-semibold text-neutral-900">Total</span>
             <span className="font-semibold text-neutral-900 text-lg">

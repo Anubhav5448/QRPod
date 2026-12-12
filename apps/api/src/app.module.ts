@@ -15,6 +15,7 @@ import { PublicQrModule } from './public-qr/public-qr.module.js';
 import { OwnerMenuModule } from './owner-menu/owner-menu.module.js';
 import { PublicOrdersModule } from './public-orders/public-orders.module.js';
 import { OwnerOrdersModule } from './owner-orders/owner-orders.module.js';
+import { OwnerSettingsModule } from './owner-settings/owner-settings.module.js';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { OwnerOrdersModule } from './owner-orders/owner-orders.module.js';
     OwnerMenuModule,
     PublicOrdersModule,
     OwnerOrdersModule,
+    OwnerSettingsModule,
   ],
   controllers: [AppController],
   providers: [

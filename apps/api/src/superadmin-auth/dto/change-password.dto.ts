@@ -1,4 +1,4 @@
-import { IsString, MinLength } from 'class-validator';
+import { IsString, MinLength, Matches } from 'class-validator';
 
 export class ChangePasswordDto {
   @IsString()
@@ -7,5 +7,8 @@ export class ChangePasswordDto {
 
   @IsString()
   @MinLength(12)
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9])/, {
+    message: 'Password needs uppercase, lowercase, number and symbol',
+  })
   newPassword!: string;
 }

@@ -38,7 +38,7 @@ export class PasswordResetService {
     const user = await this.prisma.user.findUnique({ where: { email } });
 
     // Always return 200, even if user doesn't exist
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || user.platformRole !== 'SUPERADMIN') {
       this.logger.warn(`Reset requested for unknown/inactive email: ${email}`);
       return { ok: true };
     }

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowLeft, Loader2, AlertCircle, ShoppingBag } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useCart } from '@/lib/cart-store';
+import { useRates } from '@/lib/use-rates';
 
 interface QrResolution {
   restaurant: { id: string; name: string; currency: string };
@@ -42,9 +43,12 @@ function CheckoutContent() {
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerNote, setCustomerNote] = useState('');
 
-  const TAX_RATE = 0.05;
-  const taxAmount = subtotal * TAX_RATE;
-  const total = subtotal + taxAmount;
+  const rates = useRates(qrToken);
+  const taxRate = rates?.taxRate ?? 0;
+  const serviceRate = rates?.serviceChargeRate ?? 0;
+  const taxAmount = (subtotal * taxRate) / 100;
+  const serviceAmount = (subtotal * serviceRate) / 100;
+  const total = subtotal + taxAmount + serviceAmount;
 
   useEffect(() => {
     api
@@ -184,12 +188,24 @@ function CheckoutContent() {
                 ₹{subtotal.toFixed(2)}
               </span>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-neutral-500">Tax (5%)</span>
-              <span className="text-neutral-900">
-                ₹{taxAmount.toFixed(2)}
-              </span>
-            </div>
+            {taxRate > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-neutral-500">Tax ({taxRate}%)</span>
+                <span className="text-neutral-900">
+                  ₹{taxAmount.toFixed(2)}
+                </span>
+              </div>
+            )}
+            {serviceRate > 0 && (
+              <div className="flex items-center justify-between">
+                <span className="text-neutral-500">
+                  Service charge ({serviceRate}%)
+                </span>
+                <span className="text-neutral-900">
+                  ₹{serviceAmount.toFixed(2)}
+                </span>
+              </div>
+            )}
             <div className="flex items-center justify-between pt-1.5 mt-1.5 border-t border-neutral-100">
               <span className="font-semibold text-neutral-900">Total</span>
               <span className="font-semibold text-neutral-900 text-base">

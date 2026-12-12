@@ -9,6 +9,7 @@ import {
   ScrollText,
   Shield,
   LogOut,
+  KeyRound,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 
@@ -16,6 +17,7 @@ const nav = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/restaurants', label: 'Restaurants', icon: Store },
   { href: '/audit-logs', label: 'Audit Logs', icon: ScrollText },
+  { href: '/account', label: 'Account', icon: KeyRound },
 ];
 
 interface Props {

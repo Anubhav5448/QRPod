@@ -22,6 +22,10 @@ export class PublicQrService {
             logoUrl: true,
             currency: true,
             status: true,
+            taxEnabled: true,
+            taxRate: true,
+            serviceChargeEnabled: true,
+            serviceChargeRate: true,
           },
         },
       },
@@ -46,6 +50,12 @@ export class PublicQrService {
         slug: table.restaurant.slug,
         logoUrl: table.restaurant.logoUrl,
         currency: table.restaurant.currency,
+        taxRate: table.restaurant.taxEnabled
+          ? Number(table.restaurant.taxRate ?? 0)
+          : 0,
+        serviceChargeRate: table.restaurant.serviceChargeEnabled
+          ? Number(table.restaurant.serviceChargeRate ?? 0)
+          : 0,
       },
       table: {
         id: table.id,

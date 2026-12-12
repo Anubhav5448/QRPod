@@ -62,14 +62,17 @@ export default function ProtectedLayout({
 
   if (checking) {
     return (
-      <div className="h-screen flex items-center justify-center bg-neutral-50">
-        <div className="text-sm text-neutral-500">Verifying session…</div>
+      <div className="flex h-screen items-center justify-center bg-neutral-50">
+        <div className="flex items-center gap-3 text-sm text-neutral-500">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-300 border-t-orange-500" />
+          Verifying session…
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen flex overflow-hidden bg-neutral-50">
+    <div className="flex h-screen overflow-hidden bg-neutral-50">
       {/* Desktop sidebar — always visible on lg+ */}
       <Sidebar className="hidden lg:flex" />
 
@@ -78,7 +81,7 @@ export default function ProtectedLayout({
         <>
           {/* Overlay */}
           <div
-            className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
@@ -90,9 +93,9 @@ export default function ProtectedLayout({
         </>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex min-w-0 flex-1 flex-col">
         <TopBar onMenuClick={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-hidden">{children}</main>
+        <main className="flex-1 overflow-y-auto">{children}</main>
       </div>
     </div>
   );

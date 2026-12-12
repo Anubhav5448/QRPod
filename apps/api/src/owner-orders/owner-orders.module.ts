@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
 import { OwnerOrdersController } from './owner-orders.controller.js';
 import { OwnerOrdersService } from './owner-orders.service.js';
-import { OrderEventsGateway } from '../public-orders/order-events.gateway.js';
+import { PublicOrdersModule } from '../public-orders/public-orders.module.js';
 
 @Module({
+  imports: [PublicOrdersModule],
   controllers: [OwnerOrdersController],
-  providers: [OwnerOrdersService, OrderEventsGateway],
+  providers: [OwnerOrdersService],
 })
 export class OwnerOrdersModule {}

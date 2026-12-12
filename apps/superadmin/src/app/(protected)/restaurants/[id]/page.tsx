@@ -15,7 +15,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import { StatusBadge } from '@/components/StatusBadge';
+import { StatusBadge, statusMeta } from '@/components/StatusBadge';
 
 type RestaurantStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
 
@@ -110,15 +110,24 @@ export default function RestaurantDetailPage({
       </Link>
 
       {/* Header */}
-      <div className="flex items-start justify-between mb-8">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-2xl font-semibold text-neutral-900">
-              {restaurant.name}
-            </h1>
-            <StatusBadge status={restaurant.status} />
+      <div className="relative mb-6 flex flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:flex-row sm:items-start">
+        {/* Status accent */}
+        <span
+          className={`absolute inset-x-0 top-0 h-1.5 ${statusMeta[restaurant.status].bar}`}
+        />
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-xl font-semibold text-orange-600">
+            {restaurant.name.charAt(0).toUpperCase()}
           </div>
-          <p className="text-sm text-neutral-500">{restaurant.slug}</p>
+          <div>
+            <div className="flex flex-wrap items-center gap-3 mb-1">
+              <h1 className="text-2xl font-semibold text-neutral-900">
+                {restaurant.name}
+              </h1>
+              <StatusBadge status={restaurant.status} />
+            </div>
+            <p className="text-sm text-neutral-500">{restaurant.slug}</p>
+          </div>
         </div>
 
         {/* Actions */}
@@ -162,7 +171,7 @@ export default function RestaurantDetailPage({
       )}
 
       {restaurant.status === 'SUSPENDED' && restaurant.suspensionReason && (
-        <div className="p-4 rounded-lg bg-red-50 border border-red-100 mb-6">
+        <div className="p-4 rounded-xl bg-red-50 border border-red-100 border-l-4 border-l-red-500 mb-6">
           <p className="text-sm text-red-700">
             <strong>Suspended:</strong> {restaurant.suspensionReason}
           </p>
@@ -202,15 +211,25 @@ export default function RestaurantDetailPage({
           </h2>
           <ul className="space-y-3">
             {restaurant.members.map((m) => (
-              <li key={m.id}>
-                <div className="font-medium text-sm text-neutral-900">
-                  {m.user.name}
+              <li key={m.id} className="flex items-start gap-3">
+                <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-neutral-700">
+                  {m.user.name.charAt(0).toUpperCase()}
+                  <span
+                    className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white ${
+                      m.isActive ? 'bg-emerald-500' : 'bg-neutral-300'
+                    }`}
+                  />
                 </div>
-                <div className="text-xs text-neutral-500">
-                  {m.user.email}
-                </div>
-                <div className="text-xs text-neutral-600 mt-1">
-                  Role: <span className="font-medium">{m.role}</span>
+                <div className="min-w-0">
+                  <div className="font-medium text-sm text-neutral-900">
+                    {m.user.name}
+                  </div>
+                  <div className="text-xs text-neutral-500 truncate">
+                    {m.user.email}
+                  </div>
+                  <span className="mt-1.5 inline-block rounded-md bg-orange-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-orange-700">
+                    {m.role}
+                  </span>
                 </div>
               </li>
             ))}
@@ -232,7 +251,9 @@ function InfoRow({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <Icon className="w-4 h-4 text-neutral-400 mt-0.5 shrink-0" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+        <Icon className="w-4 h-4" />
+      </span>
       <div>
         <dt className="text-xs text-neutral-500">{label}</dt>
         <dd className="text-sm text-neutral-900">{value}</dd>

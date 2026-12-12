@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule, ThrottlerGuard, minutes } from '@nestjs/throttler';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -20,6 +22,12 @@ import { OwnerOrdersModule } from './owner-orders/owner-orders.module.js';
       isGlobal: true,
       envFilePath: '.env',
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: minutes(1),
+        limit: 300,
+      },
+    ]),
     PrismaModule,
     EmailModule,
     CloudinaryModule,
@@ -33,6 +41,12 @@ import { OwnerOrdersModule } from './owner-orders/owner-orders.module.js';
     OwnerOrdersModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

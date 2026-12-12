@@ -10,6 +10,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { statusMeta } from '@/components/StatusBadge';
 
 interface RestaurantSummary {
   id: string;
@@ -49,31 +50,36 @@ export default function DashboardPage() {
       label: 'Total Restaurants',
       value: loading ? '—' : counts.total,
       icon: Building2,
-      color: 'text-neutral-600',
+      bar: 'bg-neutral-400',
+      bubble: 'bg-neutral-100 text-neutral-600',
     },
     {
       label: 'Active',
       value: loading ? '—' : counts.active,
       icon: CheckCircle2,
-      color: 'text-green-600',
+      bar: 'bg-emerald-500',
+      bubble: 'bg-emerald-50 text-emerald-600',
     },
     {
       label: 'Pending Approval',
       value: loading ? '—' : counts.pending,
       icon: AlertTriangle,
-      color: 'text-amber-600',
+      bar: 'bg-amber-500',
+      bubble: 'bg-amber-50 text-amber-600',
     },
     {
       label: 'Suspended',
       value: loading ? '—' : counts.suspended,
       icon: PauseCircle,
-      color: 'text-red-600',
+      bar: 'bg-red-500',
+      bubble: 'bg-red-50 text-red-600',
     },
   ];
 
   return (
     <div className="p-8 max-w-6xl">
       <div className="mb-8">
+        {/* <span className="block h-1 w-8 rounded-full bg-orange-500 mb-3" /> */}
         <h1 className="text-2xl font-semibold text-neutral-900">Overview</h1>
         <p className="text-sm text-neutral-500 mt-1">
           Platform-wide metrics and recent activity
@@ -85,19 +91,28 @@ export default function DashboardPage() {
         {cards.map((c) => (
           <div
             key={c.label}
-            className="bg-white rounded-xl border border-neutral-200 p-5"
+            className="animate-fade-up relative overflow-hidden rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:shadow-md"
           >
-            <c.icon className={`w-5 h-5 mb-3 ${c.color}`} />
-            <div className="text-2xl font-semibold text-neutral-900">
-              {c.value}
+            <span className={`absolute inset-x-0 top-0 h-1 ${c.bar}`} />
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="text-sm text-neutral-500">{c.label}</div>
+                <div className="mt-2 text-3xl font-semibold text-neutral-900">
+                  {c.value}
+                </div>
+              </div>
+              <div
+                className={`flex h-10 w-10 items-center justify-center rounded-xl ${c.bubble}`}
+              >
+                <c.icon className="h-5 w-5" />
+              </div>
             </div>
-            <div className="text-sm text-neutral-500 mt-1">{c.label}</div>
           </div>
         ))}
       </div>
 
       {/* Recent restaurants */}
-      <div className="bg-white rounded-xl border border-neutral-200">
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-200">
           <h2 className="font-medium text-neutral-900">
             Recent Restaurants
@@ -128,10 +143,14 @@ export default function DashboardPage() {
               <li key={r.id}>
                 <Link
                   href={`/restaurants/${r.id}`}
-                  className="flex items-center justify-between px-6 py-4 hover:bg-neutral-50 transition"
+                  className="group relative flex items-center gap-4 py-4 pl-8 pr-6 hover:bg-neutral-50 transition"
                 >
-                  <div>
-                    <div className="font-medium text-neutral-900">
+                  {/* Status accent */}
+                  <span
+                    className={`absolute inset-y-3 left-4 w-1 rounded-full ${statusMeta[r.status].bar}`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium text-neutral-900 truncate">
                       {r.name}
                     </div>
                     <div className="text-xs text-neutral-500 mt-0.5">
@@ -139,7 +158,10 @@ export default function DashboardPage() {
                       {r.memberCount !== 1 ? 's' : ''}
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-neutral-400" />
+                  <span className="hidden sm:inline text-xs font-medium text-neutral-500">
+                    {statusMeta[r.status].label}
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-neutral-600" />
                 </Link>
               </li>
             ))}

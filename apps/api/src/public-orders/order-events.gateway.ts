@@ -1,4 +1,7 @@
 import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import { PrismaService } from '../prisma/prisma.service.js';
 import {
   ConnectedSocket,
   MessageBody,
@@ -20,23 +23,59 @@ export class OrderEventsGateway {
   @WebSocketServer()
   server!: Server;
 
+  constructor(
+    private jwt: JwtService,
+    private config: ConfigService,
+    private prisma: PrismaService,
+  ) {}
+
   /**
-   * Client joins a specific room.
-   * Used by the owner dashboard: socket.emit('join', { room: 'restaurant:<id>' })
+   * Only a logged-in member can join their own restaurant's room.
    */
   @SubscribeMessage('join')
-  handleJoin(
+  async handleJoin(
     @MessageBody() data: { room: string },
     @ConnectedSocket() client: Socket,
   ) {
-    if (data?.room) {
-      client.join(data.room);
-      this.logger.log(`Client ${client.id} joined room: ${data.room}`);
-      return { ok: true, room: data.room };
+    const restaurantId = await this.getRestaurantId(client);
+    if (!restaurantId || data?.room !== `restaurant:${restaurantId}`) {
+      return { ok: false };
     }
-    return { ok: false };
+    client.join(data.room);
+    this.logger.log(`Client ${client.id} joined room: ${data.room}`);
+    return { ok: true, room: data.room };
   }
 
+  private async getRestaurantId(client: Socket): Promise<string | null> {
+    const token = client.handshake.headers.cookie
+      ?.split(';')
+      .map((c) => c.trim())
+      .find((c) => c.startsWith('restaurant_access_token='))
+      ?.split('=')[1];
+    if (!token) return null;
+
+    try {
+      const payload = await this.jwt.verifyAsync(token, {
+        secret: this.config.getOrThrow<string>('RESTAURANT_JWT_SECRET'),
+      });
+      if (payload.type !== 'restaurant') return null;
+
+      const member = await this.prisma.restaurantMember.findUnique({
+        where: { id: payload.memberId },
+        include: { restaurant: true, user: true },
+      });
+      if (
+        !member?.isActive ||
+        !member.user.isActive ||
+        member.restaurant.status !== 'ACTIVE'
+      ) {
+        return null;
+      }
+      return member.restaurant.id;
+    } catch {
+      return null;
+    }
+  }
   emitNewOrder(restaurantId: string, order: any) {
     this.logger.log(
       `📢 Emitting order.created → restaurant:${restaurantId} (${order.orderNumber})`,

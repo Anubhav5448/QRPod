@@ -104,6 +104,7 @@ export default function NewRestaurantPage() {
         </Link>
 
         <div className="mb-6 sm:mb-8">
+          {/* <span className="block h-1 w-8 rounded-full bg-orange-500 mb-3" /> */}
           <h1 className="text-xl sm:text-2xl font-semibold text-neutral-900">
             New Restaurant
           </h1>
@@ -114,10 +115,16 @@ export default function NewRestaurantPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
           {/* Restaurant details */}
-          <section className="bg-white rounded-xl border border-neutral-200 p-4 sm:p-6">
-            <h2 className="text-sm font-medium text-neutral-900 mb-4 uppercase tracking-wider">
-              Restaurant Details
-            </h2>
+          <section className="relative overflow-hidden bg-white rounded-2xl border border-neutral-200 p-4 sm:p-6 shadow-sm">
+            <span className="absolute inset-y-0 left-0 w-1 bg-orange-500" />
+            <div className="flex items-center gap-3 mb-5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-50 text-xs font-semibold text-orange-600">
+                1
+              </span>
+              <h2 className="text-sm font-semibold text-neutral-900 uppercase tracking-wider">
+                Restaurant Details
+              </h2>
+            </div>
 
             <div className="space-y-4">
               <Field label="Restaurant Name" error={errors.name?.message}>
@@ -168,10 +175,16 @@ export default function NewRestaurantPage() {
           </section>
 
           {/* Owner details */}
-          <section className="bg-white rounded-xl border border-neutral-200 p-4 sm:p-6">
-            <h2 className="text-sm font-medium text-neutral-900 mb-4 uppercase tracking-wider">
-              Owner Account
-            </h2>
+          <section className="relative overflow-hidden bg-white rounded-2xl border border-neutral-200 p-4 sm:p-6 shadow-sm">
+            <span className="absolute inset-y-0 left-0 w-1 bg-orange-500" />
+            <div className="flex items-center gap-3 mb-5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-50 text-xs font-semibold text-orange-600">
+                2
+              </span>
+              <h2 className="text-sm font-semibold text-neutral-900 uppercase tracking-wider">
+                Owner Account
+              </h2>
+            </div>
 
             <div className="space-y-4">
               <Field
@@ -235,7 +248,7 @@ export default function NewRestaurantPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2.5 sm:py-2 rounded-lg bg-neutral-900 text-white text-sm font-medium hover:bg-neutral-800 disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+              className="px-4 py-2.5 sm:py-2 rounded-lg bg-orange-600 text-white text-sm font-medium shadow-sm shadow-orange-600/20 hover:bg-orange-700 disabled:opacity-60 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <>
@@ -254,7 +267,7 @@ export default function NewRestaurantPage() {
 }
 
 const inputClass =
-  'w-full h-11 px-3 rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent transition disabled:opacity-60';
+  'w-full h-11 px-3 rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition disabled:opacity-60';
 
 function Field({
   label,

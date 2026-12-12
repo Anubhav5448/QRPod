@@ -77,9 +77,27 @@ export default function OrdersPage() {
 
     const socket = connectSocket();
 
+    let retried = false;
+
     socket.on('connect', () => {
       console.log('[socket] connected');
-      socket.emit('join', { room: `restaurant:${restaurantId}` });
+      socket.emit(
+        'join',
+        { room: `restaurant:${restaurantId}` },
+        async (res: { ok: boolean }) => {
+          if (res.ok) {
+            retried = false;
+            return;
+          }
+          if (retried) return;
+          retried = true;
+          // Login cookie may have expired: refresh it, then reconnect
+          try {
+            await api.get('/auth/me');
+            socket.disconnect().connect();
+          } catch {}
+        },
+      );
     });
 
     socket.on('order.created', (order: Order) => {
@@ -113,6 +131,7 @@ export default function OrdersPage() {
     });
 
     return () => {
+      socket.off('connect');
       socket.off('order.created');
       socket.off('order.status_changed');
       disconnectSocket();
